@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+
+dist
+node_modules
+coverage
+playwright-report
+test-results
+
+.DS_Store
+npm-debug.log*
+
+chat/
