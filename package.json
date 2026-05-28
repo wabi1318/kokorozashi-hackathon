@@ -1,0 +1,44 @@
+{
+  "name": "deskloop-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 3000",
+    "build": "tsc --noEmit && vite build",
+    "lint": "oxlint .",
+    "check:architecture": "node --import tsx scripts/check-architecture.ts",
+    "check:integration-docs": "node --import tsx scripts/check-integration-docs.ts",
+    "check:sandbox-env": "node --import tsx scripts/check-sandbox-env.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "e2e:smoke": "playwright test e2e/dashboard.spec.ts",
+    "verify": "npm run verify:fast",
+    "verify:fast": "npm run lint && npm run check:architecture && npm run typecheck && npm run test:unit",
+    "verify:sandbox": "npm run verify:fast && npm run check:sandbox-env && npm run check:integration-docs",
+    "verify:e2e": "npm run e2e:smoke",
+    "verify:full": "npm run verify:fast && npm run verify:e2e"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "^4.0.0",
+    "lucide-react": "^0.468.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.1",
+    "oxlint": "^1.62.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0",
+    "vite": "^8.0.10",
+    "vitest": "^4.0.0"
+  }
+}
