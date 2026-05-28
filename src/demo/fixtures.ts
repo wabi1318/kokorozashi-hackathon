@@ -5,7 +5,7 @@ const capturedAt = "2026-05-27T10:00:00.000+09:00";
 export const demoAgentContext: AgentContext = {
   environment: {
     capturedAt,
-    co2Ppm: 1_320,
+    co2Ppm: 980,
     temperatureC: 25.6,
     humidityPercent: 62,
     source: "mock"

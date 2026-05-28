@@ -27,6 +27,13 @@ Full UI verification:
 docker compose -f docker-compose.codex.yml run --rm codex-e2e
 ```
 
+Local observability stack:
+
+```bash
+docker compose -f docker-compose.observability.yml up -d
+npm run verify:observability
+```
+
 Native VM fallback only when Docker is unavailable:
 
 ```bash
@@ -58,6 +65,9 @@ refresh the official-doc review records described in `docs/integration-docs.md`.
 - `docs/product-specs/mvp-roadmap.md`
 - `docs/real-integration-sandbox.md`
 - `docs/integration-docs.md`
+- `docs/OBSERVABILITY.md`
+- `docs/REVIEW_LOOP.md`
+- `docs/TECH_DEBT.md`
 - `docs/references/kokorozashi-championship-2026.md`
 - `CODEX_DEVELOPMENT_ENVIRONMENT.md`
 - `AGENTS.md`

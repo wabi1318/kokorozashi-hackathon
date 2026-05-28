@@ -4,7 +4,7 @@ test("shows the DeskLoop dashboard and Slack draft preview", async ({ page }) =>
   await page.goto("/");
 
   await expect(page.getByRole("heading", { name: "今日の働きやすさ" })).toBeVisible();
-  await expect(page.getByText("Primary Bottleneck")).toBeVisible();
+  await expect(page.getByText("Primary Bottleneck", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recommendation" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Slack Draft Preview" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Slack下書きをコピー" })).toBeEnabled();

@@ -36,6 +36,8 @@ It is not:
   `docker compose -f docker-compose.codex.yml run --rm codex-dev`.
 - Run full isolated verification before claiming UI/browser/demo completion:
   `docker compose -f docker-compose.codex.yml run --rm codex-e2e`.
+- After the baseline commit, do not work directly on `develop`; use a
+  `feature/*` branch or isolated worktree for each task.
 
 ## Privacy Rules
 

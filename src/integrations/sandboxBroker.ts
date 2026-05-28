@@ -95,7 +95,7 @@ const sensitiveSlackTextPattern =
   /(co2|ppm|hrv|readiness|productivity score|睡眠|姿勢|健康スコア|生産性スコア)/i;
 
 const secretLikeTextSource =
-  "(xox[baprs]-[A-Za-z0-9-]+|sk-[A-Za-z0-9]{20,}|hooks\\.slack\\.com\\/services\\/[A-Za-z0-9/]+)";
+  "(xox[baprs]-[A-Za-z0-9-]+|sk-[A-Za-z0-9]{20,}|https:\\/\\/hooks\\.slack\\.com\\/services\\/[A-Za-z0-9/]+)";
 const secretLikeTextPattern = new RegExp(secretLikeTextSource);
 const secretLikeTextRedactionPattern = new RegExp(secretLikeTextSource, "g");
 

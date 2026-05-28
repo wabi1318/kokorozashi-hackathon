@@ -1,0 +1,51 @@
+name: DeskLoop Harness
+
+on:
+  pull_request:
+  push:
+    branches:
+      - develop
+      - "feature/**"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DEMO_MODE: "true"
+      USE_MOCK_SWITCHBOT: "true"
+      USE_MOCK_HEALTHKIT: "true"
+      USE_MOCK_POSTURE: "true"
+      VITE_APP_URL: "http://127.0.0.1:3000"
+      E2E_BASE_URL: "http://127.0.0.1:3000"
+      CI: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Fast gate
+        run: npm run verify:fast
+
+      - name: Full UI and observability gate
+        run: npm run verify:full
+
+      - name: Upload harness artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-artifacts
+          path: |
+            test-results/
+            playwright-report/

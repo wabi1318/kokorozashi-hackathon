@@ -29,3 +29,5 @@ docker compose -f docker-compose.codex.yml run --rm codex-e2e
 | 013 | Done | Add official integration docs gate | `verify:sandbox` checks current official-doc review records |
 | 014 | Pending | Add HealthKit minimized snapshot bridge | official HealthKit docs review is current; raw health exports stay outside Codex |
 | 015 | Pending | Add browser-local posture provider | official getUserMedia docs review is current; raw frames are not stored or uploaded |
+| 016 | Done | Add strict harness engineering gates | CI, UI artifacts, observability docs, quality checks, review loop, and worktree env support exist |
+| 017 | Pending | Run harness garbage collection | `npm run check:quality-drift` passes and stale plans/debt are resolved |

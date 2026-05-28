@@ -35,11 +35,14 @@ For each task:
 3. Read relevant docs under `docs/`.
 4. For SwitchBot, HealthKit, webcam posture, Slack, or broker work, inspect the official docs in `docs/integration-docs.md` and refresh `docs/integration-doc-reviews/`.
 5. Inspect current git status.
-6. Implement the smallest useful change.
-7. Run isolated verification.
-8. If it fails, inspect the error, fix it, and rerun.
-9. If blocked by direct secrets, production hardware, raw camera frames, network, host access, stale docs, or `sudo`, update `BLOCKERS.md` and stop.
-10. Summarize changed files and verification results.
+6. After the baseline commit, create a `feature/*` branch or isolated worktree for the task.
+7. For multi-file work, create or update an execution plan under `docs/exec-plans/active/`.
+8. Implement the smallest useful change.
+9. Run isolated verification.
+10. If UI changed, inspect `docs/OBSERVABILITY.md` and run the full UI gate.
+11. If it fails, inspect the error, fix it, and rerun.
+12. If blocked by direct secrets, production hardware, raw camera frames, network, host access, stale docs, or `sudo`, update `BLOCKERS.md` and stop.
+13. Summarize changed files and verification results.
 
 ## Default Verify Command
 
@@ -59,6 +62,17 @@ docker compose -f docker-compose.codex.yml run --rm codex-e2e
 
 This is the command to use for Codex App project action `Verify Full`.
 
+The full gate writes UI and observability artifacts under `test-results/`.
+Codex must inspect these artifacts before claiming UI completion.
+Use `docs/REVIEW_LOOP.md` for the PR, review feedback, and human approval flow.
+
+Optional local observability stack:
+
+```bash
+docker compose -f docker-compose.observability.yml up -d
+npm run query:observability -- journey
+```
+
 Run this only after the sandbox broker boundary exists:
 
 ```bash
@@ -76,6 +90,26 @@ npm run verify:fast
 ```
 
 Record the fallback reason in the task summary or `BLOCKERS.md`.
+
+## Worktree App Instances
+
+Use a feature worktree when parallel work is needed:
+
+```bash
+git worktree add .worktrees/feature-name -b feature/feature-name
+cd .worktrees/feature-name
+npm run create:worktree-env
+```
+
+Then load `.env.worktree` values in the shell before starting the app or e2e
+gate. The generated ports keep multiple app and observability instances from
+colliding.
+
+Remove the worktree after merge or abandonment:
+
+```bash
+git worktree remove .worktrees/feature-name
+```
 
 ## First-Time VM Setup Checklist
 

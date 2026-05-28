@@ -9,6 +9,8 @@ const scanTargets = [
   "tests",
   "e2e",
   "scripts",
+  ".github",
+  "observability",
   "AGENTS.md",
   "ARCHITECTURE.md",
   "CODEX_RUNBOOK.md",
@@ -16,7 +18,8 @@ const scanTargets = [
   "BLOCKERS.md",
   "README.md",
   "package.json",
-  "docker-compose.codex.yml"
+  "docker-compose.codex.yml",
+  "docker-compose.observability.yml"
 ];
 
 const ignoredDirectories = new Set([
@@ -72,6 +75,53 @@ const sourceOnlyForbiddenPatterns: Array<{
 const isSourcePath = (filePath: string): boolean =>
   filePath.startsWith(`${root}${path.sep}src${path.sep}`);
 
+const toRelative = (filePath: string): string => path.relative(root, filePath);
+
+const importPattern =
+  /import(?:\s+type)?(?:\s+[\s\S]*?\s+from\s+|\s*)["']([^"']+)["']/g;
+
+const collectImports = (content: string): string[] =>
+  [...content.matchAll(importPattern)].map((match) => match[1]);
+
+const hasForbiddenSourceDependency = (
+  relativePath: string,
+  imports: readonly string[]
+): string | undefined => {
+  if (relativePath.startsWith(`src${path.sep}domain${path.sep}`)) {
+    const outerImport = imports.find(
+      (source) =>
+        source.startsWith("@/src/") && !source.startsWith("@/src/domain/")
+    );
+
+    if (outerImport) {
+      return `Domain code must not import outer layers: ${outerImport}`;
+    }
+  }
+
+  if (relativePath.startsWith(`src${path.sep}ui${path.sep}`)) {
+    const integrationImport = imports.find((source) =>
+      source.startsWith("@/src/integrations/")
+    );
+
+    if (integrationImport) {
+      return `UI must not import integrations directly: ${integrationImport}`;
+    }
+  }
+
+  if (relativePath.startsWith(`src${path.sep}integrations${path.sep}`)) {
+    const uiImport = imports.find((source) => source.startsWith("@/src/ui/"));
+
+    if (uiImport) {
+      return `Integrations must not import UI: ${uiImport}`;
+    }
+  }
+
+  return undefined;
+};
+
+const forbiddenSourceEnvPattern =
+  /process\.env\.(OPENAI_API_KEY|SLACK_BOT_TOKEN|SLACK_WEBHOOK_URL|SWITCHBOT_TOKEN|SWITCHBOT_SECRET|HEALTHKIT_SHARED_SECRET|SUPABASE_SERVICE_ROLE_KEY)|import\.meta\.env\.(OPENAI_API_KEY|SLACK_BOT_TOKEN|SLACK_WEBHOOK_URL|SWITCHBOT_TOKEN|SWITCHBOT_SECRET|HEALTHKIT_SHARED_SECRET|SUPABASE_SERVICE_ROLE_KEY)/;
+
 const collectFiles = (targetPath: string): string[] => {
   const absolutePath = path.join(root, targetPath);
 
@@ -100,7 +150,7 @@ const failures: string[] = [];
 
 for (const file of files) {
   const content = readFileSync(file, "utf8");
-  const relativePath = path.relative(root, file);
+  const relativePath = toRelative(file);
 
   for (const rule of forbiddenPatterns) {
     if (rule.pattern.test(content)) {
@@ -113,6 +163,21 @@ for (const file of files) {
       if (rule.pattern.test(content)) {
         failures.push(`${relativePath}: ${rule.message}`);
       }
+    }
+
+    if (forbiddenSourceEnvPattern.test(content)) {
+      failures.push(
+        `${relativePath}: Source code must not read direct secret environment variables.`
+      );
+    }
+
+    const dependencyFailure = hasForbiddenSourceDependency(
+      relativePath,
+      collectImports(content)
+    );
+
+    if (dependencyFailure) {
+      failures.push(`${relativePath}: ${dependencyFailure}`);
     }
   }
 }

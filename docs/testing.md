@@ -24,6 +24,8 @@ docker compose -f docker-compose.codex.yml run --rm codex-e2e
 ```
 
 This runs the fast gate plus `npm run e2e:smoke`.
+The full gate also runs UI legibility artifact checks and the local
+observability artifact gate.
 
 ## Sandbox Integration Gate
 
@@ -66,6 +68,27 @@ Check:
 - Slack Draft Preview can be copied
 - Feedback buttons respond
 - Privacy page opens
+
+## Harness Observability Gate
+
+Run this after `npm run e2e:observability` or as part of the full gate:
+
+```bash
+npm run verify:observability
+```
+
+It checks that the dashboard, Slack draft, feedback, and privacy journeys are
+present in `test-results/observability/latest.json` and that console/page
+errors are zero.
+
+For the optional local stack:
+
+```bash
+docker compose -f docker-compose.observability.yml up -d
+npm run query:observability -- journey
+```
+
+The stack is local and ephemeral. Do not send production telemetry or secrets to it.
 
 ## Native Fallback
 

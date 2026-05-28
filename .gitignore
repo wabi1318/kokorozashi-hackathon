@@ -10,5 +10,7 @@ test-results
 
 .DS_Store
 npm-debug.log*
+.worktrees/
+tsconfig.tsbuildinfo
 
 chat/

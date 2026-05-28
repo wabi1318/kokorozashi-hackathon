@@ -23,3 +23,5 @@
 - UI text fits on desktop and mobile.
 - Domain logic has unit tests.
 - e2e smoke covers the core demo path.
+- `npm run check:quality-drift` passes before PR review.
+- UI and observability artifacts are present before UI completion.
