@@ -1,0 +1,392 @@
+# DeskLoop Agent Codex Development Plan
+
+## 0. Current State
+
+- The repository contains the DeskLoop Agent MVP skeleton, Codex runbook, docs, tasks, tests, and verification config.
+- Host-side downloads made during the earlier attempt were removed:
+  - `node_modules/`
+  - `package-lock.json`
+  - framework build output
+  - `test-results/`
+  - `playwright-report/`
+  - `tsconfig.tsbuildinfo`
+  - host Playwright browser cache
+- `npm run verify` has not yet passed inside an isolated environment.
+- This Mac is not the target Codex execution boundary. The standard target boundary is a local Linux VM opened from Codex App through SSH remote connection.
+- Real integrations are automated only through a sandbox broker; direct secrets are never exposed to Codex.
+
+## 1. Standard Architecture
+
+Use Level 4 as the standard DeskLoop development environment:
+
+```text
+daily macOS user
+  - personal data
+  - iCloud
+  - Keychain
+  - password manager
+  - personal SSH keys
+  - no Codex development
+
+codex-host macOS Standard user
+  - Codex App
+  - SSH key for the VM only
+  - no admin rights
+  - no iCloud
+  - no personal credentials
+  - SSH -> deskloop-dev Linux VM
+
+deskloop-dev Linux VM
+  - user: deskloop
+  - repo: ~/work/deskloop-core
+  - Codex CLI
+  - Node 22
+  - Docker Compose or native toolchain
+  - Playwright
+  - mock .env.local
+  - optional sandbox broker config without direct secrets
+
+deskloop-broker
+  - owns real Slack / SwitchBot / HealthKit credentials
+  - exposes allowlisted sandbox actions
+  - redacts logs and records allow/deny decisions
+```
+
+Why this is the default:
+
+- Codex CLI can read, edit, and run code in the selected directory.
+- Codex App SSH remote project threads operate on the remote host filesystem and shell.
+- Therefore the real security boundary is where Codex runs, not only where tests run.
+- Apple `container` and Docker Compose are useful for verification isolation, but they do not fully isolate Codex when Codex itself runs on macOS.
+
+## 2. Isolation Policy
+
+Set up isolation before dependency install, test execution, Playwright, or browser verification.
+
+Preferred order:
+
+1. Codex App on `codex-host` + SSH remote project on `deskloop-dev` Linux VM.
+2. Inside the VM, run verification through Docker Compose.
+3. If Docker is unavailable in the VM, use the VM native Node 22 toolchain as a temporary fallback.
+4. Apple `container` or Docker Compose on macOS is only a Level 3 fallback for quick mock-only work.
+5. Sandbox real integrations require the VM and sandbox broker boundary.
+
+Do not use host npm or host Playwright for DeskLoop verification.
+
+Forbidden:
+
+- host `npm install`
+- host `npx playwright install`
+- storing secrets in `.codex/`
+- forwarding secrets through MCP
+- passing real secrets to container env
+- mounting `/Users`
+- mounting `~/.ssh`
+- mounting `~/.aws`
+- mounting `~/.config`
+- mounting `~/.gnupg`
+- mounting `/var/run/docker.sock`
+- mounting host folders into the VM
+- `sudo` during normal Codex work
+- `codex --ask-for-approval never`
+- `codex --dangerously-bypass-approvals-and-sandbox`
+- `codex --yolo`
+- `codex --sandbox danger-full-access`
+
+## 3. macOS codex-host Setup
+
+Create a dedicated non-admin macOS user:
+
+```text
+Account name: codex-host
+Type: Standard
+```
+
+Do not configure:
+
+- Apple ID / iCloud
+- password managers
+- personal SSH keys
+- AWS, gcloud, or GitHub personal auth
+- Full Disk Access
+- Photos, Contacts, Calendar, or Reminders access
+
+Verify:
+
+```bash
+id -Gn
+```
+
+The output must not include `admin`.
+
+Create only a VM SSH key:
+
+```bash
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+ssh-keygen -t ed25519 -f ~/.ssh/deskloop_vm_ed25519 -C "codex-host-to-deskloop-vm"
+```
+
+Use this SSH config:
+
+```sshconfig
+Host deskloop-vm
+  HostName <VM_IP_or_127.0.0.1>
+  Port <22_or_UTM_forwarded_port>
+  User deskloop
+  IdentityFile ~/.ssh/deskloop_vm_ed25519
+  IdentitiesOnly yes
+```
+
+Confirm:
+
+```bash
+ssh deskloop-vm
+```
+
+## 4. Linux VM Setup
+
+Standard VM:
+
+```text
+Tool: UTM
+OS: Ubuntu 24.04 LTS arm64
+VM name: deskloop-dev
+User: deskloop
+Network: NAT
+Shared folders: none
+Clipboard sharing: off if practical
+Host directory mount: none
+Resources: 4 vCPU, 8 GB RAM, 80 GB disk
+```
+
+Human-only initial setup inside the VM:
+
+```bash
+sudo apt update
+sudo apt install -y openssh-server git curl ca-certificates build-essential
+sudo systemctl enable --now ssh
+```
+
+Install Docker Engine, Docker Compose plugin, Node 22, and Codex CLI in the VM. Use `sudo` only for this human-controlled bootstrap. After bootstrap, Codex must not use `sudo`.
+
+Place the repo inside the VM:
+
+```bash
+mkdir -p ~/work
+cd ~/work
+git clone git@github.com:<owner>/deskloop-core.git
+cd deskloop-core
+```
+
+Use a repo-scoped deploy key or least-privilege key. Do not copy personal GitHub keys into the VM.
+
+## 5. Codex Configuration in the VM
+
+VM `~/.codex/config.toml`:
+
+```toml
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+allow_login_shell = false
+
+[sandbox_workspace_write]
+network_access = false
+```
+
+More cautious initial mode:
+
+```toml
+approval_policy = "untrusted"
+sandbox_mode = "workspace-write"
+allow_login_shell = false
+
+[sandbox_workspace_write]
+network_access = false
+```
+
+Codex App setup:
+
+1. Launch Codex App as `codex-host`.
+2. Add `deskloop-vm` under Settings -> Connections -> SSH host.
+3. Open remote project folder `~/work/deskloop-core`.
+4. Add project action `Verify`:
+
+```bash
+docker compose -f docker-compose.codex.yml run --rm codex-dev
+```
+
+## 6. Environment Files
+
+VM `.env.local` is mock-first and Codex-safe:
+
+```env
+DEMO_MODE=true
+USE_MOCK_SWITCHBOT=true
+USE_MOCK_HEALTHKIT=true
+USE_MOCK_POSTURE=true
+VITE_APP_URL=http://localhost:3000
+E2E_BASE_URL=http://localhost:3000
+```
+
+Do not place these in VM `.env.local`, `.codex/`, MCP config, container env, logs, tests, or fixtures:
+
+- `OPENAI_API_KEY`
+- `SLACK_BOT_TOKEN`
+- `SLACK_WEBHOOK_URL`
+- `SWITCHBOT_TOKEN`
+- `SWITCHBOT_SECRET`
+- `SWITCHBOT_DEVICE_ID`
+- `HEALTHKIT_SHARED_SECRET`
+- production Supabase or cloud credentials
+
+`.env.hardware.local` is human-only. Codex must not read, modify, print, summarize, or forward it.
+
+Sandbox broker env is allowed because it contains routing and allowlist values only:
+
+```env
+ENABLE_REAL_INTEGRATION_SANDBOX=true
+SANDBOX_BROKER_BASE_URL=http://deskloop-broker.local
+SANDBOX_SLACK_DESTINATIONS=#deskloop-sandbox
+SANDBOX_SWITCHBOT_READ_DEVICE_IDS=sandbox-co2-sensor
+SANDBOX_SWITCHBOT_COMMAND_DEVICE_IDS=sandbox-desk-lamp
+```
+
+## 7. Verification
+
+Generate the lockfile inside the VM, not on macOS:
+
+```bash
+npm install --package-lock-only
+```
+
+Fast verification inside the VM:
+
+```bash
+docker compose -f docker-compose.codex.yml run --rm codex-dev
+```
+
+This runs:
+
+1. `oxlint .`
+2. architecture check
+3. `tsc --noEmit`
+4. Vitest
+
+Full UI verification inside the VM:
+
+```bash
+docker compose -f docker-compose.codex.yml run --rm codex-e2e
+```
+
+This runs fast verification plus the Playwright smoke test. Use it before claiming UI/browser work, demo readiness, or release readiness.
+
+Sandbox verification inside the VM:
+
+```bash
+docker compose -f docker-compose.codex.yml run --rm codex-sandbox
+```
+
+This runs fast verification and fails if direct secret env vars are visible to Codex.
+It also fails when required official-doc review records under `docs/integration-doc-reviews/` are missing or stale.
+
+If Docker is temporarily unavailable in the VM, native fallback is:
+
+```bash
+npm ci
+npm run verify:fast
+```
+
+Record the fallback reason in `BLOCKERS.md` or the task summary.
+
+## 8. Fallback Modes
+
+Mode A: Host Codex + Apple `container` or Docker Compose verify
+
+- Codex reads and edits the macOS repo.
+- Dependency install, build, tests, and Playwright run inside a container.
+- This is only verification isolation.
+- Use for mock-only quick work when VM is unavailable.
+
+Mode B: Codex-in-DevContainer
+
+- Codex CLI runs inside a DevContainer.
+- Do not mount Docker socket, host SSH keys, cloud credentials, or password manager files.
+- Use only if VM setup is unavailable.
+
+Mode C: Codex-in-VM
+
+- Codex App connects to Linux VM through SSH.
+- Codex CLI, repo, shell, Node, Docker, and Playwright live in the VM.
+- This is the DeskLoop standard.
+
+Apple `container` note:
+
+- Apple `container` runs Linux containers as lightweight virtual machines on macOS.
+- It is Apple silicon and macOS 26 oriented.
+- It is not the cross-machine standard and is not the primary isolation boundary for Codex itself.
+
+## 9. Real-Integration Sandbox
+
+Codex may implement:
+
+- provider interfaces
+- mock providers
+- fake snapshots
+- UI
+- scoring
+- recommendation logic
+- agent run trace
+- Slack draft generation
+- tests
+- privacy page
+- sandbox broker client and guard checks
+
+Codex may autonomously use sandbox real integrations only through the broker:
+
+- Slack sandbox channels in `SANDBOX_SLACK_DESTINATIONS`
+- SwitchBot sandbox devices in `SANDBOX_SWITCHBOT_*_DEVICE_IDS`
+- minimized HealthKit snapshots exposed by the broker
+- browser-local posture events without raw frame storage
+
+Codex must not autonomously use:
+
+- direct real token values
+- production Slack destinations
+- non-sandbox SwitchBot device control
+- raw HealthKit exports
+- raw webcam frames
+- production OpenAI, Supabase, cloud, or personal credentials
+
+## 10. Next Work Items
+
+1. Create `codex-host` macOS Standard user.
+2. Create `deskloop-dev` Ubuntu 24.04 LTS VM with no shared folders.
+3. Enable SSH in the VM and connect from `codex-host` as `deskloop-vm`.
+4. Install Node 22, Docker Compose, and Codex CLI in the VM.
+5. Clone `deskloop-core` inside `~/work/deskloop-core`.
+6. Create Codex-safe `.env.local`.
+7. Generate `package-lock.json` inside the VM.
+8. Run fast verify: `docker compose -f docker-compose.codex.yml run --rm codex-dev`.
+9. Run full UI verify when browser behavior changed: `docker compose -f docker-compose.codex.yml run --rm codex-e2e`.
+10. Open the repo from Codex App through SSH remote connection.
+11. Provision `deskloop-broker` before sandbox real integrations.
+12. Refresh official-doc reviews for SwitchBot, HealthKit, webcam posture, Slack, or broker work.
+13. Run sandbox verify: `docker compose -f docker-compose.codex.yml run --rm codex-sandbox`.
+14. Continue DeskLoop implementation only after isolated verify passes.
+
+## 11. Codex Operating Rule
+
+Before starting a task, Codex must read:
+
+- `AGENTS.md`
+- `CODEX_RUNBOOK.md`
+- `ARCHITECTURE.md`
+- `TASKS.md`
+- `BLOCKERS.md`
+- `docs/SECURITY.md`
+- `docs/testing.md`
+- `docs/integration-docs.md`
+- `.codex/plan`
+
+If a task requires host dependency install, direct real credentials, production hardware, stale or unreachable official docs, broad host access, unapproved network access, or any access outside the VM repo, update `BLOCKERS.md` and stop.
