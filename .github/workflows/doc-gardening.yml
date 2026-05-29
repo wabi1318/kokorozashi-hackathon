@@ -1,0 +1,97 @@
+name: DeskLoop Doc Gardening
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  garden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DEMO_MODE: "true"
+      USE_MOCK_SWITCHBOT: "true"
+      USE_MOCK_HEALTHKIT: "true"
+      USE_MOCK_POSTURE: "true"
+      VITE_APP_URL: "http://127.0.0.1:3000"
+      E2E_BASE_URL: "http://127.0.0.1:3000"
+      CI: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run gardening checks
+        id: gardening
+        shell: bash
+        run: |
+          set +e
+          npm run verify:fast > /tmp/verify-fast.log 2>&1
+          VERIFY_EXIT=$?
+          npm run check:harness-compliance > /tmp/harness-compliance.log 2>&1
+          COMPLIANCE_EXIT=$?
+
+          {
+            echo "# Doc Gardening Report"
+            echo
+            echo "Generated at: $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+            echo
+            echo "## Results"
+            echo
+            echo "| Command | Exit code |"
+            echo "|---|---:|"
+            echo "| npm run verify:fast | ${VERIFY_EXIT} |"
+            echo "| npm run check:harness-compliance | ${COMPLIANCE_EXIT} |"
+            echo
+            echo "## verify:fast"
+            echo
+            echo '```text'
+            cat /tmp/verify-fast.log
+            echo '```'
+            echo
+            echo "## check:harness-compliance"
+            echo
+            echo '```text'
+            cat /tmp/harness-compliance.log
+            echo '```'
+          } > docs/generated/doc-gardening-report.md
+
+          echo "verify_exit=${VERIFY_EXIT}" >> "$GITHUB_OUTPUT"
+          echo "compliance_exit=${COMPLIANCE_EXIT}" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Upload gardening report
+        uses: actions/upload-artifact@v4
+        with:
+          name: doc-gardening-report
+          path: docs/generated/doc-gardening-report.md
+
+      - name: Create gardening PR
+        if: ${{ vars.ENABLE_DOC_GARDENING_PR == 'true' }}
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: chore/doc-gardening-report
+          title: "chore: update doc gardening report"
+          commit-message: "chore: update doc gardening report"
+          body: |
+            ## Summary
+            - Updates the generated doc-gardening report.
+            - Captures verify:fast and harness-compliance results.
+
+            ## Results
+            - verify:fast exit code: ${{ steps.gardening.outputs.verify_exit }}
+            - harness-compliance exit code: ${{ steps.gardening.outputs.compliance_exit }}
+          add-paths: docs/generated/doc-gardening-report.md
