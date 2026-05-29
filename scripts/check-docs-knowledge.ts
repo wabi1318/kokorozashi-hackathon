@@ -12,10 +12,12 @@ const requiredDocs: readonly RequiredDoc[] = [
   {
     filePath: "AGENTS.md",
     markers: [
+      "docs/design-docs/index.md",
+      "docs/product-specs/index.md",
+      "docs/references/index.md",
       "docs/DESIGN.md",
       "docs/SECURITY.md",
-      "docs/PRIVACY.md",
-      "docs/testing.md",
+      "docs/exec-plans/tech-debt-tracker.md",
       "TASKS.md",
       "BLOCKERS.md"
     ]
@@ -23,6 +25,41 @@ const requiredDocs: readonly RequiredDoc[] = [
   {
     filePath: "CODEX_RUNBOOK.md",
     markers: ["docs/OBSERVABILITY.md", "docs/REVIEW_LOOP.md", ".codex/plan"]
+  },
+  {
+    filePath: "docs/design-docs/index.md",
+    markers: [
+      "core-beliefs.md",
+      "architecture-boundaries.md",
+      "privacy.md",
+      "testing.md",
+      "../OBSERVABILITY.md"
+    ]
+  },
+  {
+    filePath: "docs/design-docs/core-beliefs.md",
+    markers: ["AGENTS.md", "system of record", "sandbox broker"]
+  },
+  {
+    filePath: "docs/product-specs/index.md",
+    markers: [
+      "deskloop-agent-requirements.md",
+      "agent-spec.md",
+      "slack-integration.md",
+      "mvp-roadmap.md"
+    ]
+  },
+  {
+    filePath: "docs/references/index.md",
+    markers: [
+      "harness-engineering-compliance.md",
+      "integration-docs.md",
+      "integration-doc-reviews/"
+    ]
+  },
+  {
+    filePath: "docs/references/harness-engineering-compliance.md",
+    markers: ["HE-001", "HE-014", "Strict compliance claim: no"]
   },
   {
     filePath: "docs/OBSERVABILITY.md",
@@ -37,7 +74,7 @@ const requiredDocs: readonly RequiredDoc[] = [
     markers: ["feature/*", "npm run verify:fast", "BLOCKERS.md"]
   },
   {
-    filePath: "docs/TECH_DEBT.md",
+    filePath: "docs/exec-plans/tech-debt-tracker.md",
     markers: [
       "Build Level 4 Codex VM environment",
       "Enable Codex automated real integrations",

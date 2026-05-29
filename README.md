@@ -51,23 +51,27 @@ npm run verify:fast
 ## Real-Integration Sandbox
 
 Codex may automate real integrations only through the sandbox broker described in
-`docs/real-integration-sandbox.md`. Direct real secrets must not be exposed to
+`docs/design-docs/real-integration-sandbox.md`. Direct real secrets must not be exposed to
 Codex, `.codex/`, MCP config, tests, or container env.
 
 Before changing SwitchBot, HealthKit, webcam posture, Slack, or broker code,
-refresh the official-doc review records described in `docs/integration-docs.md`.
+refresh the official-doc review records described in `docs/references/integration-docs.md`.
 
 ## Primary Docs
 
+- `docs/design-docs/index.md`
+- `docs/product-specs/index.md`
+- `docs/references/index.md`
+- `docs/references/harness-engineering-compliance.md`
 - `docs/product-specs/deskloop-agent-requirements.md`
 - `docs/product-specs/agent-spec.md`
 - `docs/product-specs/slack-integration.md`
 - `docs/product-specs/mvp-roadmap.md`
-- `docs/real-integration-sandbox.md`
-- `docs/integration-docs.md`
+- `docs/design-docs/real-integration-sandbox.md`
+- `docs/references/integration-docs.md`
 - `docs/OBSERVABILITY.md`
 - `docs/REVIEW_LOOP.md`
-- `docs/TECH_DEBT.md`
+- `docs/exec-plans/tech-debt-tracker.md`
 - `docs/references/kokorozashi-championship-2026.md`
 - `CODEX_DEVELOPMENT_ENVIRONMENT.md`
 - `AGENTS.md`

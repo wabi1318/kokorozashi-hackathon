@@ -2,12 +2,15 @@
 
 ## Canonical Specs
 
+- `docs/design-docs/index.md`
+- `docs/product-specs/index.md`
+- `docs/references/index.md`
 - `docs/product-specs/deskloop-agent-requirements.md`
 - `docs/product-specs/agent-spec.md`
 - `docs/product-specs/slack-integration.md`
 - `docs/product-specs/mvp-roadmap.md`
-- `docs/real-integration-sandbox.md`
-- `docs/integration-docs.md`
+- `docs/design-docs/real-integration-sandbox.md`
+- `docs/references/integration-docs.md`
 - `docs/references/kokorozashi-championship-2026.md`
 
 ## Product Definition

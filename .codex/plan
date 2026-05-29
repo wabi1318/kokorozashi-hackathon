@@ -288,7 +288,7 @@ docker compose -f docker-compose.codex.yml run --rm codex-sandbox
 ```
 
 This runs fast verification and fails if direct secret env vars are visible to Codex.
-It also fails when required official-doc review records under `docs/integration-doc-reviews/` are missing or stale.
+It also fails when required official-doc review records under `docs/references/integration-doc-reviews/` are missing or stale.
 
 If Docker is temporarily unavailable in the VM, native fallback is:
 
@@ -385,8 +385,8 @@ Before starting a task, Codex must read:
 - `TASKS.md`
 - `BLOCKERS.md`
 - `docs/SECURITY.md`
-- `docs/testing.md`
-- `docs/integration-docs.md`
+- `docs/design-docs/testing.md`
+- `docs/references/integration-docs.md`
 - `.codex/plan`
 
 If a task requires host dependency install, direct real credentials, production hardware, stale or unreachable official docs, broad host access, unapproved network access, or any access outside the VM repo, update `BLOCKERS.md` and stop.

@@ -60,10 +60,10 @@ docker compose -f docker-compose.codex.yml run --rm codex-sandbox
 
 `verify:sandbox` fails if direct secret env vars are visible to Codex.
 It also fails if the official-doc review records in
-`docs/integration-doc-reviews/` are missing or stale.
+`docs/references/integration-doc-reviews/` are missing or stale.
 
 Before changing SwitchBot, HealthKit, webcam posture, Slack, or broker code,
-refresh the relevant review using `docs/integration-docs.md`.
+refresh the relevant review using `docs/references/integration-docs.md`.
 
 ## Stop Conditions
 

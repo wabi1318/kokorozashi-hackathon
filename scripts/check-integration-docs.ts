@@ -17,14 +17,14 @@ const today = new Date(process.env.INTEGRATION_DOC_REVIEW_DATE ?? Date.now());
 const requirements: readonly IntegrationDocRequirement[] = [
   {
     integration: "switchbot",
-    filePath: "docs/integration-doc-reviews/switchbot.md",
+    filePath: "docs/references/integration-doc-reviews/switchbot.md",
     requiredUrls: [
       "https://raw.githubusercontent.com/OpenWonderLabs/SwitchBotAPI/main/README.md"
     ]
   },
   {
     integration: "healthkit",
-    filePath: "docs/integration-doc-reviews/healthkit.md",
+    filePath: "docs/references/integration-doc-reviews/healthkit.md",
     requiredUrls: [
       "https://developer.apple.com/documentation/healthkit/setting-up-healthkit",
       "https://developer.apple.com/documentation/healthkit/protecting-user-privacy",
@@ -33,14 +33,14 @@ const requirements: readonly IntegrationDocRequirement[] = [
   },
   {
     integration: "webcam-posture",
-    filePath: "docs/integration-doc-reviews/webcam-posture.md",
+    filePath: "docs/references/integration-doc-reviews/webcam-posture.md",
     requiredUrls: [
       "https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia"
     ]
   },
   {
     integration: "slack",
-    filePath: "docs/integration-doc-reviews/slack.md",
+    filePath: "docs/references/integration-doc-reviews/slack.md",
     requiredUrls: [
       "https://docs.slack.dev/reference/methods/chat.postMessage/",
       "https://api.slack.com/messaging/webhooks",

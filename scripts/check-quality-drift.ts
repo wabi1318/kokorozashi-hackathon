@@ -82,15 +82,23 @@ const docsIndex = [
   read("README.md"),
   read("CODEX_RUNBOOK.md"),
   read("docs/DESIGN.md"),
+  read("docs/design-docs/index.md"),
+  read("docs/product-specs/index.md"),
+  read("docs/references/index.md"),
+  read("docs/references/harness-engineering-compliance.md"),
   read("docs/OBSERVABILITY.md"),
   read("docs/REVIEW_LOOP.md"),
-  read("docs/TECH_DEBT.md")
+  read("docs/exec-plans/tech-debt-tracker.md")
 ].join("\n");
 
 for (const requiredDoc of [
+  "docs/design-docs/index.md",
+  "docs/product-specs/index.md",
+  "docs/references/index.md",
+  "docs/references/harness-engineering-compliance.md",
   "docs/OBSERVABILITY.md",
   "docs/REVIEW_LOOP.md",
-  "docs/TECH_DEBT.md"
+  "docs/exec-plans/tech-debt-tracker.md"
 ]) {
   if (!docsIndex.includes(requiredDoc)) {
     failures.push(`${requiredDoc}: not referenced from the core docs index`);
@@ -113,14 +121,14 @@ for (const forbidden of [
 }
 
 const blockers = read("BLOCKERS.md");
-const techDebt = read("docs/TECH_DEBT.md");
+const techDebt = read("docs/exec-plans/tech-debt-tracker.md");
 
 for (const blockerTitle of [
   "Build Level 4 Codex VM environment",
   "Enable Codex automated real integrations"
 ]) {
   if (blockers.includes(blockerTitle) && !techDebt.includes(blockerTitle)) {
-    failures.push(`docs/TECH_DEBT.md: missing debt for ${blockerTitle}`);
+    failures.push(`docs/exec-plans/tech-debt-tracker.md: missing debt for ${blockerTitle}`);
   }
 }
 

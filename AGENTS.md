@@ -4,10 +4,12 @@
 
 Read these before editing:
 
+- `docs/design-docs/index.md`
+- `docs/product-specs/index.md`
+- `docs/references/index.md`
 - `docs/DESIGN.md`
 - `docs/SECURITY.md`
-- `docs/PRIVACY.md`
-- `docs/testing.md`
+- `docs/exec-plans/tech-debt-tracker.md`
 - `TASKS.md`
 - `BLOCKERS.md`
 
@@ -30,7 +32,7 @@ It is not:
 - Keep real integrations behind provider interfaces.
 - Default to mock providers and demo mode.
 - Use the sandbox broker for Codex-automated real integrations.
-- Before changing SwitchBot, HealthKit, webcam posture, Slack, or sandbox broker code, inspect the latest official docs listed in `docs/integration-docs.md` and refresh the matching file under `docs/integration-doc-reviews/`.
+- Before changing SwitchBot, HealthKit, webcam posture, Slack, or sandbox broker code, inspect the latest official docs listed in `docs/references/integration-docs.md` and refresh the matching file under `docs/references/integration-doc-reviews/`.
 - Never call real Slack, SwitchBot, HealthKit, webcam, OpenAI, Supabase, cloud, or personal APIs directly from app code or tests.
 - Run fast isolated verification before claiming non-UI completion:
   `docker compose -f docker-compose.codex.yml run --rm codex-dev`.

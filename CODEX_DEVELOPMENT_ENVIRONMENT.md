@@ -315,12 +315,16 @@ deskloop-core/
 | `docs/QUALITY_SCORE.md` | 品質基準、受け入れ条件、レビュー観点 |
 | `docs/RELIABILITY.md` | 失敗時の復旧、mock/fallback、ログ・メトリクス方針 |
 | `docs/SECURITY.md` | `codex-host`、Linux VM、container fallback、secret、禁止操作 |
-| `docs/PRIVACY.md` | HealthKit、SwitchBot、webcam frame、個人データの扱い |
-| `docs/device-integrations.md` | HealthKit / SwitchBot / webcam の provider 仕様 |
-| `docs/integration-docs.md` | 実連携前に確認する公式ドキュメントとレビュー手順 |
-| `docs/integration-doc-reviews/` | 実連携前の公式ドキュメント精査記録 |
-| `docs/testing.md` | isolated verify、unit/e2e、mock scenario、スクリーンショット |
-| `docs/demo-script.md` | ハッカソン発表用のデモ手順 |
+| `docs/design-docs/index.md` | 設計文書の目次、検証状態、判断領域 |
+| `docs/design-docs/core-beliefs.md` | agent-first 運用原則、DeskLoop 固有制約 |
+| `docs/design-docs/privacy.md` | HealthKit、SwitchBot、webcam frame、個人データの扱い |
+| `docs/design-docs/device-integrations.md` | HealthKit / SwitchBot / webcam の provider 仕様 |
+| `docs/product-specs/index.md` | product specs の目次 |
+| `docs/references/index.md` | 外部一次情報とレビュー記録の目次 |
+| `docs/references/integration-docs.md` | 実連携前に確認する公式ドキュメントとレビュー手順 |
+| `docs/references/integration-doc-reviews/` | 実連携前の公式ドキュメント精査記録 |
+| `docs/design-docs/testing.md` | isolated verify、unit/e2e、mock scenario、スクリーンショット |
+| `docs/design-docs/demo-script.md` | ハッカソン発表用のデモ手順 |
 | `docs/exec-plans/` | Codex が実行する具体的な計画 |
 | `docs/generated/` | Codex が生成した中間成果物、調査メモ |
 | `docs/product-specs/` | 機能ごとの仕様 |
@@ -328,7 +332,7 @@ deskloop-core/
 
 `docs/` に置いた内容は、Codex にとっての「見える知識」です。Slack、口頭合意、共有チャットの内容は、ここへ移さない限り Codex の長時間作業では失われる前提で扱います。
 
-SwitchBot、HealthKit、webcam posture、Slack、sandbox broker を変更するタスクでは、`docs/integration-docs.md` の公式一次情報を確認し、`docs/integration-doc-reviews/` を更新してから実装します。確認できない場合は推測で進めず `BLOCKERS.md` に記録します。
+SwitchBot、HealthKit、webcam posture、Slack、sandbox broker を変更するタスクでは、`docs/references/integration-docs.md` の公式一次情報を確認し、`docs/references/integration-doc-reviews/` を更新してから実装します。確認できない場合は推測で進めず `BLOCKERS.md` に記録します。
 
 ## 最小の AGENTS.md
 
@@ -340,11 +344,12 @@ SwitchBot、HealthKit、webcam posture、Slack、sandbox broker を変更する�
 ## How to Navigate This Repo
 
 Read these first:
+- docs/design-docs/index.md for design knowledge navigation
+- docs/product-specs/index.md for product specs
+- docs/references/index.md for external references
 - docs/DESIGN.md for product behavior
 - docs/SECURITY.md for isolation and secrets
-- docs/PRIVACY.md for health data and webcam rules
-- docs/device-integrations.md for provider contracts
-- docs/testing.md for verification
+- docs/exec-plans/tech-debt-tracker.md for known debt
 - TASKS.md for current work
 - BLOCKERS.md before resuming blocked work
 
@@ -421,9 +426,9 @@ For each task:
 2. Read the relevant docs under docs/:
    - docs/DESIGN.md for product behavior
    - docs/SECURITY.md for isolation and secrets
-   - docs/PRIVACY.md for health data and webcam rules
-   - docs/testing.md for verification
-   - docs/device-integrations.md for provider contracts
+   - docs/design-docs/privacy.md for health data and webcam rules
+   - docs/design-docs/testing.md for verification
+   - docs/design-docs/device-integrations.md for provider contracts
 3. Inspect current git status.
 4. Implement the smallest useful change.
 5. Run:

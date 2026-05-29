@@ -48,7 +48,7 @@ broker code:
 ENABLE_REAL_INTEGRATION_SANDBOX=true npm run check:integration-docs
 ```
 
-The gate requires current review records under `docs/integration-doc-reviews/`.
+The gate requires current review records under `docs/references/integration-doc-reviews/`.
 The default maximum age is 14 days. Override for a specific run with
 `INTEGRATION_DOC_MAX_AGE_DAYS`.
 
@@ -85,6 +85,9 @@ For the optional local stack:
 
 ```bash
 docker compose -f docker-compose.observability.yml up -d
+npm run query:observability -- logs
+npm run query:observability -- metrics
+npm run query:observability -- traces
 npm run query:observability -- journey
 ```
 

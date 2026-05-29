@@ -61,7 +61,7 @@ Slack:
 ## Codex Workflow
 
 1. Before implementation, inspect the official docs listed above for the target integration.
-2. Write or refresh a review file in `docs/integration-doc-reviews/`.
+2. Write or refresh a review file in `docs/references/integration-doc-reviews/`.
 3. Capture only implementation-relevant findings; do not copy long documentation text.
 4. If official docs are unavailable, update `BLOCKERS.md` and stop.
 5. Run `npm run check:integration-docs` before `verify:sandbox`.

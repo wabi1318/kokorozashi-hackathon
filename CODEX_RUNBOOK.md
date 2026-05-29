@@ -32,8 +32,8 @@ For each task:
 
 1. Work from the Codex App SSH remote project, not the daily macOS user.
 2. Read `AGENTS.md`, `ARCHITECTURE.md`, `TASKS.md`, `.codex/plan`, and the selected task file under `tasks/`.
-3. Read relevant docs under `docs/`.
-4. For SwitchBot, HealthKit, webcam posture, Slack, or broker work, inspect the official docs in `docs/integration-docs.md` and refresh `docs/integration-doc-reviews/`.
+3. Read `docs/design-docs/index.md`, `docs/product-specs/index.md`, `docs/references/index.md`, and relevant deeper docs.
+4. For SwitchBot, HealthKit, webcam posture, Slack, or broker work, inspect the official docs in `docs/references/integration-docs.md` and refresh `docs/references/integration-doc-reviews/`.
 5. Inspect current git status.
 6. After the baseline commit, create a `feature/*` branch or isolated worktree for the task.
 7. For multi-file work, create or update an execution plan under `docs/exec-plans/active/`.
