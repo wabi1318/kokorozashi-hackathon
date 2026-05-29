@@ -58,6 +58,10 @@ npm run query:observability -- traces
 npm run query:observability -- journey
 ```
 
+All four query modes are part of the harness contract. If a mode is renamed or
+removed, `npm run verify:observability` must fail until the docs and scripts are
+updated together.
+
 ## Completion Gate
 
 Run:

@@ -18,12 +18,14 @@ type ObservabilityArtifact = {
 
 const root = process.cwd();
 const artifactPath = path.join(root, "test-results/observability/latest.json");
+const queryScriptPath = path.join(root, "scripts/query-observability.ts");
 const requiredSpanNames = [
   "dashboard.load",
   "slack.copy.available",
   "feedback.record",
   "privacy.open"
 ] as const;
+const requiredQueryModes = ["logs", "metrics", "traces", "journey"] as const;
 
 const isObservabilitySpan = (value: unknown): value is ObservabilitySpan => {
   if (!value || typeof value !== "object") {
@@ -65,6 +67,17 @@ const fail = (message: string): never => {
 
 if (!existsSync(artifactPath)) {
   fail("missing test-results/observability/latest.json");
+}
+
+if (!existsSync(queryScriptPath)) {
+  fail("missing scripts/query-observability.ts");
+}
+
+const queryScript = readFileSync(queryScriptPath, "utf8");
+for (const mode of requiredQueryModes) {
+  if (!queryScript.includes(`"${mode}"`) || !queryScript.includes(`mode === "${mode}"`)) {
+    fail(`missing observability query mode ${mode}`);
+  }
 }
 
 const parsedArtifact = JSON.parse(readFileSync(artifactPath, "utf8")) as unknown;
